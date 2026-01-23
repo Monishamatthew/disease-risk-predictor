@@ -1,0 +1,2 @@
+accuracy,precision_macro,precision_binary,recall_macro,recall_binary,f1_macro,f1_binary,roc_auc,sensitivity,specificity,true_negatives,false_positives,false_negatives,true_positives
+0.7792207792207793,0.7614583333333333,0.65625,0.778888888888889,0.7777777777777778,0.7664585191793042,0.711864406779661,0.825,0.7777777777777778,0.78,78,22,12,42

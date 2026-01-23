@@ -8,16 +8,16 @@ export const calculateDiseaseRisk = (formData) => {
   let respiratoryRisk = 10;
 
   // Age-based risk factors
-  const age = parseInt(formData.age) || 0;
-  if (age >= 65) {
+  const ageGroup = formData.age || '';
+  if (ageGroup === '60+') {
     cardiovascularRisk += 20;
     diabetesRisk += 15;
     respiratoryRisk += 15;
-  } else if (age >= 45) {
+  } else if (ageGroup === '46-60') {
     cardiovascularRisk += 10;
     diabetesRisk += 8;
     respiratoryRisk += 8;
-  } else if (age >= 35) {
+  } else if (ageGroup === '31-45') {
     cardiovascularRisk += 5;
     diabetesRisk += 5;
     respiratoryRisk += 3;
@@ -83,45 +83,28 @@ export const calculateDiseaseRisk = (formData) => {
   }
 
   // Lifestyle factors
-  if (formData.smoking === 'current') {
-    cardiovascularRisk += 25;
-    respiratoryRisk += 30;
-  } else if (formData.smoking === 'former') {
-    cardiovascularRisk += 10;
-    respiratoryRisk += 15;
-  }
-
-  if (formData.alcohol === 'heavy') {
-    cardiovascularRisk += 10;
-    respiratoryRisk += 5;
-  } else if (formData.alcohol === 'regular') {
-    cardiovascularRisk += 5;
-  }
-
   if (formData.exercise === 'none') {
     cardiovascularRisk += 10;
     diabetesRisk += 10;
     respiratoryRisk += 5;
-  } else if (formData.exercise === 'rare') {
+  } else if (formData.exercise === 'light') {
     cardiovascularRisk += 5;
     diabetesRisk += 5;
-  } else if (formData.exercise === 'frequent') {
+  } else if (formData.exercise === 'regular') {
     cardiovascularRisk = Math.max(0, cardiovascularRisk - 10);
     diabetesRisk = Math.max(0, diabetesRisk - 10);
     respiratoryRisk = Math.max(0, respiratoryRisk - 5);
   }
 
   // Family history
-  if (formData.familyHistory === 'cardiovascular') {
+  if (formData.familyHistory === 'heart') {
     cardiovascularRisk += 15;
   } else if (formData.familyHistory === 'diabetes') {
     diabetesRisk += 15;
-  } else if (formData.familyHistory === 'respiratory') {
-    respiratoryRisk += 15;
-  } else if (formData.familyHistory === 'multiple') {
+  } else if (formData.familyHistory === 'both') {
     cardiovascularRisk += 10;
     diabetesRisk += 10;
-    respiratoryRisk += 10;
+    respiratoryRisk += 5;
   }
 
   // Symptom-based risk adjustments
@@ -186,9 +169,8 @@ export const calculateDiseaseRisk = (formData) => {
   const recommendations = [];
 
   // Identify key risk factors
-  if (age >= 65) riskFactors.push('Age over 65 increases disease risk');
-  if (formData.smoking === 'current') riskFactors.push('Current smoking significantly increases risk');
-  if (formData.bloodPressure && formData.bloodPressure.includes('140') || formData.bloodPressure?.includes('90')) {
+  if (ageGroup === '60+') riskFactors.push('Age over 60 increases disease risk');
+  if (formData.bloodPressure && (formData.bloodPressure.includes('140') || formData.bloodPressure?.includes('90'))) {
     riskFactors.push('High blood pressure detected');
   }
   if (bloodSugar >= 126) riskFactors.push('High blood sugar levels detected');
@@ -215,14 +197,11 @@ export const calculateDiseaseRisk = (formData) => {
   }
   if (respiratoryRisk >= 50) {
     recommendations.push('Consider pulmonary function testing');
-    if (formData.smoking === 'current') {
-      recommendations.push('Quit smoking immediately - seek smoking cessation support');
-    }
     recommendations.push('Avoid environmental pollutants and irritants');
   }
 
   // General recommendations
-  if (formData.exercise === 'none' || formData.exercise === 'rare') {
+  if (formData.exercise === 'none' || formData.exercise === 'light') {
     recommendations.push('Start with moderate exercise (30 minutes, 3-5 times per week)');
   }
   if (riskFactors.length > 3) {

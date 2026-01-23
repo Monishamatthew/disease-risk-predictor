@@ -1,0 +1,84 @@
+{
+  "dataset_info": {
+    "total_samples": 768,
+    "features": [
+      "Pregnancies",
+      "Glucose",
+      "BloodPressure",
+      "SkinThickness",
+      "Insulin",
+      "BMI",
+      "DiabetesPedigreeFunction",
+      "Age"
+    ],
+    "target": "Outcome",
+    "feature_count": 8,
+    "training_samples": 614,
+    "test_samples": 154
+  },
+  "preprocessing_steps": [
+    "Replaced invalid zeros with median values",
+    "Split into features and target",
+    "Train-test split (80:20) with stratification",
+    "Feature scaling using StandardScaler"
+  ],
+  "class_distribution": {
+    "total": {
+      "no_diabetes": 500,
+      "diabetes": 268,
+      "prevalence_percent": 34.89583333333333
+    },
+    "training": {
+      "no_diabetes": 400,
+      "diabetes": 214,
+      "prevalence_percent": 34.85342019543974
+    },
+    "test": {
+      "no_diabetes": 100,
+      "diabetes": 54,
+      "prevalence_percent": 35.064935064935064
+    }
+  },
+  "scaler_info": {
+    "type": "StandardScaler",
+    "feature_means": [
+      3.8192182410423454,
+      121.67100977198697,
+      72.1400651465798,
+      20.77687296416938,
+      137.70521172638436,
+      32.44674267100978,
+      0.477428338762215,
+      33.36644951140065
+    ],
+    "feature_scales": [
+      3.311448216586372,
+      29.979350764655706,
+      12.2651192609104,
+      15.843515694762356,
+      78.70059996835236,
+      6.8185831159432295,
+      0.33003119077476745,
+      11.82379790254742
+    ],
+    "feature_names": [
+      "Pregnancies",
+      "Glucose",
+      "BloodPressure",
+      "SkinThickness",
+      "Insulin",
+      "BMI",
+      "DiabetesPedigreeFunction",
+      "Age"
+    ]
+  },
+  "data_files": {
+    "preprocessed_full": "data/diabetes_preprocessed.csv",
+    "X_train_scaled": "data/X_train_scaled.csv",
+    "X_test_scaled": "data/X_test_scaled.csv",
+    "y_train": "data/y_train.csv",
+    "y_test": "data/y_test.csv",
+    "scaler": "data/scaler.pkl",
+    "metadata": "data/preprocessing_metadata.json"
+  }
+}

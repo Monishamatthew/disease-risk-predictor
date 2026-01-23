@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { User, Calendar, Activity, Droplets, Weight, Ruler, ChevronRight, Check } from 'lucide-react';
+import { User, Calendar, Activity, Droplets, Weight, Ruler, ChevronRight, Check, Heart } from 'lucide-react';
+import { predictDiseaseRisk } from '../utils/predictionService';
 
 const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
   const [formData, setFormData] = useState({
@@ -10,6 +11,9 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
     bloodPressure: '',
     bloodSugar: '',
     cholesterol: '',
+    heartRate: '',
+    temperature: '',
+    oxygenSaturation: '',
     smoking: '',
     alcohol: '',
     exercise: '',
@@ -21,6 +25,20 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
     'Chest Pain', 'Shortness of Breath', 'Fatigue', 'Dizziness',
     'Headache', 'Nausea', 'Swelling', 'Palpitations',
     'Cough', 'Fever', 'Weight Loss', 'Increased Thirst'
+  ];
+
+  const ageGroups = [
+    { value: '18-30', label: '18-30 years', description: 'Young adult' },
+    { value: '31-45', label: '31-45 years', description: 'Adult' },
+    { value: '46-60', label: '46-60 years', description: 'Middle-aged' },
+    { value: '60+', label: '60+ years', description: 'Senior' }
+  ];
+
+  const exerciseLevels = [
+    { value: 'none', label: 'Rarely or never', description: 'Not active' },
+    { value: 'light', label: '1-2 times per week', description: 'Light activity' },
+    { value: 'moderate', label: '3-4 times per week', description: 'Moderate activity' },
+    { value: 'regular', label: '5+ times per week', description: 'Very active' }
   ];
 
   const handleInputChange = (e) => {
@@ -40,9 +58,74 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const getInputValues = () => {
+    const inputValues = {
+      personalInfo: {
+        age: formData.age,
+        gender: formData.gender
+      },
+      physicalMeasurements: {
+        height: formData.height,
+        weight: formData.weight,
+        bmi: calculateBMI()
+      },
+      healthMetrics: {
+        bloodPressure: formData.bloodPressure,
+        bloodSugar: formData.bloodSugar,
+        cholesterol: formData.cholesterol,
+        heartRate: formData.heartRate,
+        temperature: formData.temperature,
+        oxygenSaturation: formData.oxygenSaturation
+      },
+      lifestyleFactors: {
+        smoking: formData.smoking,
+        alcohol: formData.alcohol,
+        exercise: formData.exercise,
+        familyHistory: formData.familyHistory
+      },
+      symptoms: formData.symptoms
+    };
+    
+    console.log('=== CURRENT INPUT VALUES ===');
+    console.log('Personal Info:', inputValues.personalInfo);
+    console.log('Physical Measurements:', inputValues.physicalMeasurements);
+    console.log('Health Metrics:', inputValues.healthMetrics);
+    console.log('Lifestyle Factors:', inputValues.lifestyleFactors);
+    console.log('Symptoms:', inputValues.symptoms);
+    console.log('All Form Data:', formData);
+    console.log('==========================');
+    
+    return inputValues;
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    onSubmit(formData);
+    
+    // Get all input values and log them
+    const inputValues = getInputValues();
+    
+    console.log('🔮 Starting ML Prediction...');
+    
+    try {
+      // Call the prediction service
+      const predictionResult = await predictDiseaseRisk(formData);
+      
+      // Call parent onSubmit function with prediction results
+      onSubmit(predictionResult);
+      
+    } catch (error) {
+      console.error('❌ Prediction failed:', error);
+      
+      // Call parent with error result
+      onSubmit({
+        error: error.message,
+        prediction: null,
+        confidence: 0,
+        riskLevel: 'Error',
+        riskFactors: [],
+        recommendations: ['Please try again later']
+      });
+    }
   };
 
   const handleResetForm = () => {
@@ -54,6 +137,9 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
       bloodPressure: '',
       bloodSugar: '',
       cholesterol: '',
+      heartRate: '',
+      temperature: '',
+      oxygenSaturation: '',
       smoking: '',
       alcohol: '',
       exercise: '',
@@ -75,12 +161,10 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
     <form onSubmit={handleSubmit} className="space-y-8">
       {/* Personal Information */}
       <div className="space-y-6">
-        <div className="flex items-center space-x-3 pb-2 border-b border-gray-200">
-          <div className="bg-gradient-to-r from-blue-500 to-purple-600 p-2 rounded-lg">
-            <User className="h-5 w-5 text-white" />
-          </div>
-          <h3 className="text-xl font-bold text-gray-900">Personal Information</h3>
-        </div>
+        <h3 className="text-lg font-medium text-gray-900 flex items-center">
+          <User className="h-5 w-5 mr-2 text-red-600" />
+          Personal Information
+        </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
@@ -94,6 +178,8 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
               onChange={handleInputChange}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200 hover:border-gray-300"
               placeholder="Enter your age"
+              min="1"
+              max="120"
               required
             />
           </div>
@@ -120,12 +206,10 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
 
       {/* Physical Measurements */}
       <div className="space-y-6">
-        <div className="flex items-center space-x-3 pb-2 border-b border-gray-200">
-          <div className="bg-gradient-to-r from-green-500 to-teal-600 p-2 rounded-lg">
-            <Ruler className="h-5 w-5 text-white" />
-          </div>
-          <h3 className="text-xl font-bold text-gray-900">Physical Measurements</h3>
-        </div>
+        <h3 className="text-lg font-medium text-gray-900 flex items-center">
+          <Ruler className="h-5 w-5 mr-2 text-red-600" />
+          Physical Measurements
+        </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
@@ -139,6 +223,9 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
               onChange={handleInputChange}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 hover:border-gray-300"
               placeholder="170"
+              min="50"
+              max="250"
+              step="0.1"
             />
           </div>
           
@@ -153,6 +240,9 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
               onChange={handleInputChange}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all duration-200 hover:border-gray-300"
               placeholder="70"
+              min="20"
+              max="300"
+              step="0.1"
             />
           </div>
           
@@ -180,12 +270,10 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
 
       {/* Health Metrics */}
       <div className="space-y-6">
-        <div className="flex items-center space-x-3 pb-2 border-b border-gray-200">
-          <div className="bg-gradient-to-r from-orange-500 to-red-600 p-2 rounded-lg">
-            <Activity className="h-5 w-5 text-white" />
-          </div>
-          <h3 className="text-xl font-bold text-gray-900">Health Metrics</h3>
-        </div>
+        <h3 className="text-lg font-medium text-gray-900 flex items-center">
+          <Activity className="h-5 w-5 mr-2 text-red-600" />
+          Health Metrics
+        </h3>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="space-y-2">
@@ -193,12 +281,14 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
               Blood Pressure (mmHg)
             </label>
             <input
-              type="text"
+              type="number"
               name="bloodPressure"
               value={formData.bloodPressure}
               onChange={handleInputChange}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 hover:border-gray-300"
-              placeholder="120/80"
+              placeholder="120"
+              min="60"
+              max="200"
             />
           </div>
           
@@ -213,6 +303,9 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
               onChange={handleInputChange}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 hover:border-gray-300"
               placeholder="100"
+              min="50"
+              max="400"
+              step="0.1"
             />
           </div>
           
@@ -227,6 +320,60 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
               onChange={handleInputChange}
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 hover:border-gray-300"
               placeholder="200"
+              min="100"
+              max="500"
+              step="0.1"
+            />
+          </div>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Heart Rate (bpm)
+            </label>
+            <input
+              type="number"
+              name="heartRate"
+              value={formData.heartRate || ''}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 hover:border-gray-300"
+              placeholder="72"
+              min="40"
+              max="200"
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Body Temperature (°F)
+            </label>
+            <input
+              type="number"
+              name="temperature"
+              value={formData.temperature || ''}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 hover:border-gray-300"
+              placeholder="98.6"
+              min="95"
+              max="106"
+              step="0.1"
+            />
+          </div>
+          
+          <div className="space-y-2">
+            <label className="block text-sm font-semibold text-gray-700 mb-2">
+              Oxygen Saturation (%)
+            </label>
+            <input
+              type="number"
+              name="oxygenSaturation"
+              value={formData.oxygenSaturation || ''}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-all duration-200 hover:border-gray-300"
+              placeholder="98"
+              min="70"
+              max="100"
             />
           </div>
         </div>
@@ -235,7 +382,7 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
       {/* Lifestyle Factors */}
       <div className="space-y-4">
         <h3 className="text-lg font-medium text-gray-900 flex items-center">
-          <Calendar className="h-5 w-5 mr-2 text-primary-600" />
+          <Calendar className="h-5 w-5 mr-2 text-red-600" />
           Lifestyle Factors
         </h3>
         
@@ -298,7 +445,7 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
       {/* Family History */}
       <div className="space-y-4">
         <h3 className="text-lg font-medium text-gray-900 flex items-center">
-          <Droplets className="h-5 w-5 mr-2 text-primary-600" />
+          <Calendar className="h-5 w-5 mr-2 text-red-600" />
           Family History
         </h3>
         
@@ -325,7 +472,7 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
       {/* Current Symptoms */}
       <div className="space-y-4">
         <h3 className="text-lg font-medium text-gray-900 flex items-center">
-          <Activity className="h-5 w-5 mr-2 text-primary-600" />
+          <Activity className="h-5 w-5 mr-2 text-red-600" />
           Current Symptoms
         </h3>
         
@@ -351,7 +498,7 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
         <button
           type="submit"
           disabled={isAnalyzing}
-          className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:from-blue-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 flex items-center justify-center space-x-3"
+          className="flex-1 bg-gradient-to-r from-red-600 to-rose-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:from-red-700 hover:to-rose-700 transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 flex items-center justify-center space-x-3"
         >
           {isAnalyzing ? (
             <>
@@ -360,10 +507,18 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
             </>
           ) : (
             <>
-              <span>Analyze Risk</span>
+              <span>Predict Risk</span>
               <ChevronRight className="h-5 w-5" />
             </>
           )}
+        </button>
+        
+        <button
+          type="button"
+          onClick={getInputValues}
+          className="px-8 py-4 bg-blue-100 text-blue-700 rounded-xl font-bold text-lg hover:bg-blue-200 transition-all duration-300 border-2 border-blue-200 hover:border-blue-300 transform hover:scale-105 flex items-center space-x-2"
+        >
+          <span>Get Values</span>
         </button>
         
         {hasResults && (

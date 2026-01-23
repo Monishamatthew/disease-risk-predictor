@@ -1,0 +1,18 @@
+# Streamlit Diabetes Prediction App Requirements
+
+# Core Streamlit
+streamlit>=1.28.0
+
+# Data Science
+pandas>=1.5.0
+numpy>=1.21.0
+scikit-learn>=1.1.0
+
+# Visualization
+plotly>=5.15.0
+
+# Model Persistence
+joblib>=1.1.0
+
+# Optional: For development
+watchdog>=2.1.0
