@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Scrolling Feature</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; }
+        .demo-section { height: 100vh; padding: 50px; margin: 20px 0; border: 2px solid #ddd; }
+        .highlight { background: #fffbeb; border: 2px solid #f59e0b; }
+        button { padding: 10px 20px; background: #dc2626; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>🎯 Scrolling Feature Demonstration</h1>
+    <p>This demonstrates the smooth scrolling functionality added to your Disease Risk Prediction System.</p>
+    
+    <button onclick="testScroll()">🔮 Simulate Prediction Result</button>
+    
+    <div class="demo-section">
+        <h2>📋 Health Assessment Form (Simulated)</h2>
+        <p>This represents your health assessment form where users enter their health data.</p>
+        <p>After clicking "Predict Risk", the page will automatically scroll down to the results section.</p>
+    </div>
+    
+    <div class="demo-section">
+        <h2>📊 Some Content in Between</h2>
+        <p>This simulates content that might be between the form and results.</p>
+        <p>The smooth scrolling will skip over this content to focus on the results.</p>
+    </div>
+    
+    <div id="results" class="demo-section highlight" style="display: none;">
+        <h2>📊 Prediction Results (Target Section)</h2>
+        <div style="font-size: 32px; color: #22c55e; font-weight: bold;">15.5%</div>
+        <div style="font-size: 18px; color: #22c55e; font-weight: 600;">Low Risk</div>
+        <p><strong>Main Factors:</strong> No significant risk factors identified</p>
+        <p>✅ This is where the page automatically scrolls to after prediction!</p>
+    </div>
+    
+    <div class="demo-section">
+        <h2>💬 Chat Section</h2>
+        <p>After scrolling to results, users can ask questions in the chat.</p>
+    </div>
+    
+    <script>
+        function testScroll() {
+            // Show results (simulate prediction completion)
+            document.getElementById('results').style.display = 'block';
+            
+            // Smooth scroll to results (same as your app)
+            setTimeout(() => {
+                document.getElementById('results').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
+            }, 300);
+        }
+    </script>
+</body>
+</html>

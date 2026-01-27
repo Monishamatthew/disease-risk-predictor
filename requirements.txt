@@ -13,3 +13,8 @@ joblib>=1.1.0
 
 # Development and Testing
 jupyter>=1.0.0
+
+# AI API Integration
+google-generativeai>=0.3.0
+streamlit>=1.28.0
+plotly>=5.15.0

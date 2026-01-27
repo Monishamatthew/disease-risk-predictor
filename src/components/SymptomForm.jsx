@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { User, Calendar, Activity, Droplets, Weight, Ruler, ChevronRight, Check, Heart } from 'lucide-react';
-import { predictDiseaseRisk } from '../utils/predictionService';
+import { User, Calendar, Activity, Droplets, Weight, Ruler, ChevronRight, Check, Heart, AlertTriangle } from 'lucide-react';
+import { predictDiseaseRisk, checkApiHealth, handleApiError } from '../utils/apiService';
 
 const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
   const [formData, setFormData] = useState({
@@ -20,6 +20,9 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
     familyHistory: '',
     symptoms: []
   });
+  
+  const [apiError, setApiError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const symptomsList = [
     'Chest Pain', 'Shortness of Breath', 'Fatigue', 'Dizziness',
@@ -101,30 +104,56 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     
-    // Get all input values and log them
-    const inputValues = getInputValues();
+    // Clear previous errors
+    setApiError('');
     
-    console.log('🔮 Starting ML Prediction...');
+    // Set loading state
+    setIsLoading(true);
+    
+    console.log('🔮 Starting Real ML Prediction...');
+    console.log('📤 Form Data:', formData);
     
     try {
-      // Call the prediction service
+      // First, check if API is healthy
+      await checkApiHealth();
+      
+      // Call the real prediction service
       const predictionResult = await predictDiseaseRisk(formData);
       
+      // Check if prediction returned an error
+      if (predictionResult.error) {
+        throw new Error(predictionResult.error);
+      }
+      
+      console.log('✅ Prediction Successful:', predictionResult);
+      
       // Call parent onSubmit function with prediction results
-      onSubmit(predictionResult);
+      onSubmit(predictionResult, formData);
       
     } catch (error) {
       console.error('❌ Prediction failed:', error);
       
+      // Handle API error with user-friendly message
+      const userFriendlyError = handleApiError(error);
+      setApiError(userFriendlyError);
+      
       // Call parent with error result
       onSubmit({
-        error: error.message,
+        error: userFriendlyError,
         prediction: null,
+        probability: [0, 0],
         confidence: 0,
         riskLevel: 'Error',
+        riskColor: '#dc2626',
         riskFactors: [],
-        recommendations: ['Please try again later']
-      });
+        recommendations: ['Please try again later'],
+        modelAccuracy: 0,
+        inputFeatures: {},
+        timestamp: new Date().toISOString()
+      }, formData);
+    } finally {
+      // Clear loading state
+      setIsLoading(false);
     }
   };
 
@@ -461,9 +490,8 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
           >
             <option value="">Select option</option>
             <option value="none">None</option>
-            <option value="cardiovascular">Cardiovascular Disease</option>
             <option value="diabetes">Diabetes</option>
-            <option value="respiratory">Respiratory Disease</option>
+            <option value="cardiovascular">Cardiovascular Disease</option>
             <option value="multiple">Multiple Conditions</option>
           </select>
         </div>
@@ -497,13 +525,13 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
       <div className="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-6 pt-8">
         <button
           type="submit"
-          disabled={isAnalyzing}
+          disabled={isAnalyzing || isLoading}
           className="flex-1 bg-gradient-to-r from-red-600 to-rose-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:from-red-700 hover:to-rose-700 transition-all duration-300 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 flex items-center justify-center space-x-3"
         >
-          {isAnalyzing ? (
+          {(isAnalyzing || isLoading) ? (
             <>
               <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              <span>Analyzing...</span>
+              <span>Analyzing with ML Model...</span>
             </>
           ) : (
             <>
@@ -516,7 +544,8 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
         <button
           type="button"
           onClick={getInputValues}
-          className="px-8 py-4 bg-blue-100 text-blue-700 rounded-xl font-bold text-lg hover:bg-blue-200 transition-all duration-300 border-2 border-blue-200 hover:border-blue-300 transform hover:scale-105 flex items-center space-x-2"
+          disabled={isAnalyzing || isLoading}
+          className="px-8 py-4 bg-blue-100 text-blue-700 rounded-xl font-bold text-lg hover:bg-blue-200 transition-all duration-300 border-2 border-blue-200 hover:border-blue-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 flex items-center space-x-2"
         >
           <span>Get Values</span>
         </button>
@@ -525,11 +554,39 @@ const SymptomForm = ({ onSubmit, onReset, isAnalyzing, hasResults }) => {
           <button
             type="button"
             onClick={handleResetForm}
-            className="px-8 py-4 bg-gray-100 text-gray-700 rounded-xl font-bold text-lg hover:bg-gray-200 transition-all duration-300 border-2 border-gray-200 hover:border-gray-300 transform hover:scale-105"
+            disabled={isAnalyzing || isLoading}
+            className="px-8 py-4 bg-gray-100 text-gray-700 rounded-xl font-bold text-lg hover:bg-gray-200 transition-all duration-300 border-2 border-gray-200 hover:border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105"
           >
             Reset
           </button>
         )}
+      </div>
+      
+      {/* Error Display */}
+      {apiError && (
+        <div className="mt-6 p-4 bg-red-50 border border-red-200 rounded-xl">
+          <div className="flex items-center space-x-3">
+            <AlertTriangle className="h-5 w-5 text-red-600 flex-shrink-0" />
+            <div className="flex-1">
+              <h4 className="text-sm font-medium text-red-800">Prediction Error</h4>
+              <p className="text-sm text-red-700 mt-1">{apiError}</p>
+            </div>
+          </div>
+        </div>
+      )}
+      
+      {/* Medical Disclaimer */}
+      <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+        <div className="flex items-start space-x-3">
+          <AlertTriangle className="h-5 w-5 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <h4 className="text-sm font-medium text-amber-800">Medical Disclaimer</h4>
+            <p className="text-sm text-amber-700 mt-1">
+              This tool is for educational purposes only and not a medical diagnosis. 
+              Always consult qualified healthcare professionals for medical concerns and decisions.
+            </p>
+          </div>
+        </div>
       </div>
     </form>
   );

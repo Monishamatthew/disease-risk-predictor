@@ -1,0 +1,26 @@
+# Disease Risk Prediction Backend - Requirements
+# ============================================
+# Python packages required for the ML backend
+
+# Core ML and Data Science
+scikit-learn==1.3.0
+pandas==2.0.3
+numpy==1.24.3
+
+# Web Framework
+Flask==2.3.2
+Flask-CORS==4.0.0
+
+# Model Persistence
+joblib==1.3.1
+
+# Data Visualization (optional, for analysis)
+matplotlib==3.7.1
+seaborn==0.12.2
+
+# HTTP Requests (for dataset loading)
+requests==2.31.0
+
+# Utilities
+python-dateutil==2.8.2
+six==1.16.0
