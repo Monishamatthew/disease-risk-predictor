@@ -680,22 +680,19 @@ def home():
         .header-icon {
             width: 48px;
             height: 48px;
-            background: linear-gradient(135deg, #ef4444, #dc2626);
+            background: #dc2626;
             border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 24px;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
         }
         
         .header-text h1 {
             font-size: 28px;
             font-weight: 700;
-            background: linear-gradient(135deg, #dc2626, #ef4444);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
+            color: #dc2626;
             margin-bottom: 4px;
         }
         
@@ -791,14 +788,15 @@ def home():
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #dc2626, #ef4444);
+            background: #dc2626;
             color: white;
-            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
         }
         
         .btn-primary:hover {
+            background: #b91c1c;
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.4);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.4);
         }
         
         .btn-primary:disabled {
@@ -976,6 +974,45 @@ def home():
             font-size: 12px;
             color: #92400e;
         }
+        
+        /* Health Plan Button */
+        .health-plan-button {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .btn-health-plan {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-health-plan:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.4);
+        }
+        
+        .btn-health-plan:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        /* Health Plan Display */
+        .health-plan-display {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -983,7 +1020,7 @@ def home():
         <!-- Header -->
         <div class="header">
             <div class="header-content">
-                <div class="header-icon">🏥</div>
+                <div class="header-icon">❤️</div>
                 <div class="header-text">
                     <h1>Disease Risk Prediction System</h1>
                     <p>AI-powered health risk assessment with ML predictions</p>
@@ -1006,47 +1043,47 @@ def home():
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="pregnancies">Pregnancies</label>
-                                <input type="number" id="pregnancies" value="0" min="0" max="20" placeholder="e.g., 2 (0 if not applicable)">
+                                <input type="number" id="pregnancies" min="0" max="20" placeholder="e.g., 2 (0 if not applicable)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="glucose">Glucose (mg/dL)</label>
-                                <input type="number" id="glucose" value="100" min="50" max="300" placeholder="e.g., 120 (fasting blood glucose)">
+                                <input type="number" id="glucose" min="50" max="300" placeholder="e.g., 120 (fasting blood glucose)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="bloodPressure">Blood Pressure (mmHg)</label>
-                                <input type="number" id="bloodPressure" value="80" min="40" max="200" placeholder="e.g., 80 (diastolic pressure)">
+                                <input type="number" id="bloodPressure" min="40" max="200" placeholder="e.g., 80 (diastolic pressure)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="skinThickness">Skin Thickness (mm)</label>
-                                <input type="number" id="skinThickness" value="20" min="0" max="100" placeholder="e.g., 25 (triceps skinfold)">
+                                <input type="number" id="skinThickness" min="0" max="100" placeholder="e.g., 25 (triceps skinfold)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="insulin">Insulin (µU/mL)</label>
-                                <input type="number" id="insulin" value="80" min="0" max="500" placeholder="e.g., 85 (2-hour serum insulin)">
+                                <input type="number" id="insulin" min="0" max="500" placeholder="e.g., 85 (2-hour serum insulin)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="bmi">BMI</label>
-                                <input type="number" id="bmi" value="25" min="10" max="50" step="0.1" placeholder="e.g., 24.5 (Body Mass Index)">
+                                <input type="number" id="bmi" min="10" max="50" step="0.1" placeholder="e.g., 24.5 (Body Mass Index)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="diabetesPedigreeFunction">Diabetes Pedigree Function</label>
-                                <input type="number" id="diabetesPedigreeFunction" value="0.5" min="0" max="3" step="0.1" placeholder="e.g., 0.6 (family history score)">
+                                <input type="number" id="diabetesPedigreeFunction" min="0" max="3" step="0.1" placeholder="e.g., 0.6 (family history score)">
                             </div>
                             
                             <div class="form-group">
                                 <label for="age">Age (years)</label>
-                                <input type="number" id="age" value="30" min="18" max="100" placeholder="e.g., 35 (your current age)">
+                                <input type="number" id="age" min="18" max="100" placeholder="e.g., 35 (your current age)">
                             </div>
                         </div>
                         
                         <button type="submit" class="btn btn-primary" id="predictBtn">
-                            <span id="predictText">🔮 Predict Risk</span>
+                            <span id="predictText">Predict Risk</span>
                             <div id="predictLoading" class="loading" style="display: none;"></div>
                         </button>
                     </form>
@@ -1054,8 +1091,7 @@ def home():
                 
                 <!-- Results -->
                 <div id="results" class="card results" style="display: none;">
-                    <h3 class="card-title">
-                        <span class="card-icon">📊</span>
+                    <h3 class="card-title" style="color: #dc2626;">
                         Prediction Results
                     </h3>
                     <div id="risk-display"></div>
@@ -1119,14 +1155,14 @@ def home():
             predictLoading.style.display = 'inline-block';
             
             const formData = {
-                pregnancies: document.getElementById('pregnancies').value,
-                glucose: document.getElementById('glucose').value,
-                bloodPressure: document.getElementById('bloodPressure').value,
-                skinThickness: document.getElementById('skinThickness').value,
-                insulin: document.getElementById('insulin').value,
-                bmi: document.getElementById('bmi').value,
-                diabetesPedigreeFunction: document.getElementById('diabetesPedigreeFunction').value,
-                age: document.getElementById('age').value
+                pregnancies: document.getElementById('pregnancies').value || 0,
+                glucose: document.getElementById('glucose').value || 100,
+                bloodPressure: document.getElementById('bloodPressure').value || 80,
+                skinThickness: document.getElementById('skinThickness').value || 20,
+                insulin: document.getElementById('insulin').value || 80,
+                bmi: document.getElementById('bmi').value || 25,
+                diabetesPedigreeFunction: document.getElementById('diabetesPedigreeFunction').value || 0.5,
+                age: document.getElementById('age').value || 30
             };
             
             try {
@@ -1177,8 +1213,10 @@ def home():
                 // Add success message to chat
                 addChatMessage('bot', `✅ Health assessment complete! According to the ML model, you have ${result.risk_level} (${result.risk_percentage}% probability). Ask me questions about your results!`);
                 
-                // Load 30-day plan and risk explanations
-                loadHealthPlan(result.risk_level, formData);
+                // Add health plan button
+                addHealthPlanButton(result.risk_level, formData);
+                
+                // Load risk explanations only
                 loadRiskExplanations(formData, result.risk_level);
                 
                 // Smooth scroll to results section
@@ -1263,8 +1301,32 @@ def home():
             }
         });
         
-        // FEATURE 2: Load 30-day health plan
-        async function loadHealthPlan(riskLevel, inputValues) {
+        // Add health plan button to results
+        function addHealthPlanButton(riskLevel, inputValues) {
+            const resultsDiv = document.getElementById('results');
+            
+            const buttonHTML = `
+                <div class="health-plan-button">
+                    <button onclick="showHealthPlan('${riskLevel}', ${JSON.stringify(inputValues).replace(/"/g, '&quot;')})" 
+                            class="btn-health-plan" id="healthPlanBtn">
+                        📅 Get My 30-Day Health Improvement Plan
+                    </button>
+                </div>
+                <div id="healthPlanDisplay" class="health-plan-display"></div>
+            `;
+            
+            resultsDiv.insertAdjacentHTML('beforeend', buttonHTML);
+        }
+        
+        // Show health plan when button is clicked
+        async function showHealthPlan(riskLevel, inputValues) {
+            const healthPlanBtn = document.getElementById('healthPlanBtn');
+            const healthPlanDisplay = document.getElementById('healthPlanDisplay');
+            
+            // Show loading state
+            healthPlanBtn.disabled = true;
+            healthPlanBtn.innerHTML = '⏳ Loading Your Plan...';
+            
             try {
                 const response = await fetch('/health-plan', {
                     method: 'POST',
@@ -1276,47 +1338,73 @@ def home():
                 });
                 
                 const planData = await response.json();
-                displayHealthPlan(planData);
+                displayHealthPlanInDiv(planData, healthPlanDisplay);
+                
+                // Update button and show plan
+                healthPlanBtn.innerHTML = '✅ Plan Generated!';
+                healthPlanDisplay.style.display = 'block';
+                
+                // Scroll to plan
+                healthPlanDisplay.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'center'
+                });
                 
             } catch (error) {
                 console.error('Failed to load health plan:', error);
+                healthPlanBtn.innerHTML = '❌ Failed to Load Plan';
+            } finally {
+                setTimeout(() => {
+                    healthPlanBtn.disabled = false;
+                    if (healthPlanBtn.innerHTML === '✅ Plan Generated!') {
+                        healthPlanBtn.innerHTML = '📅 View Plan Again';
+                    } else if (healthPlanBtn.innerHTML === '❌ Failed to Load Plan') {
+                        healthPlanBtn.innerHTML = '📅 Try Again';
+                    }
+                }, 2000);
             }
         }
         
-        function displayHealthPlan(planData) {
-            const resultsDiv = document.getElementById('results');
-            
+        // Display health plan in the designated div
+        function displayHealthPlanInDiv(planData, container) {
             const planHTML = `
-                <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 10px;">
-                    <h4 style="color: #dc2626; margin-bottom: 15px;">📅 Your 30-Day Health Improvement Plan</h4>
-                    
-                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #22c55e;">
-                        <h5 style="color: #22c55e; margin-bottom: 10px;">Week 1: Foundation</h5>
-                        <p style="white-space: pre-line; font-size: 14px;">${planData.week1}</p>
-                    </div>
-                    
-                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #3b82f6;">
-                        <h5 style="color: #3b82f6; margin-bottom: 10px;">Week 2: Diet Focus</h5>
-                        <p style="white-space: pre-line; font-size: 14px;">${planData.week2}</p>
-                    </div>
-                    
-                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #f59e0b;">
-                        <h5 style="color: #f59e0b; margin-bottom: 10px;">Week 3: Physical Activity</h5>
-                        <p style="white-space: pre-line; font-size: 14px;">${planData.week3}</p>
-                    </div>
-                    
-                    <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #8b5cf6;">
-                        <h5 style="color: #8b5cf6; margin-bottom: 10px;">Week 4: Monitoring & Consistency</h5>
-                        <p style="white-space: pre-line; font-size: 14px;">${planData.week4}</p>
-                    </div>
-                    
-                    <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px; font-size: 12px; color: #856404;">
-                        <strong>⚠️ Disclaimer:</strong> This application is for educational purposes only and not a medical diagnosis. Always consult healthcare professionals for medical advice.
-                    </div>
+                <h4 style="color: #dc2626; margin-bottom: 15px; text-align: center;">📅 Your Personalized 30-Day Health Improvement Plan</h4>
+                
+                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #dc2626;">
+                    <h5 style="color: #dc2626; margin-bottom: 10px;">📅 Week 1: Foundation</h5>
+                    <p style="white-space: pre-line; font-size: 14px; line-height: 1.5;">${planData.week1}</p>
+                </div>
+                
+                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #dc2626;">
+                    <h5 style="color: #dc2626; margin-bottom: 10px;">🥗 Week 2: Nutrition Focus</h5>
+                    <p style="white-space: pre-line; font-size: 14px; line-height: 1.5;">${planData.week2}</p>
+                </div>
+                
+                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #dc2626;">
+                    <h5 style="color: #dc2626; margin-bottom: 10px;">💪 Week 3: Physical Activity</h5>
+                    <p style="white-space: pre-line; font-size: 14px; line-height: 1.5;">${planData.week3}</p>
+                </div>
+                
+                <div style="margin: 15px 0; padding: 15px; background: white; border-radius: 8px; border-left: 4px solid #dc2626;">
+                    <h5 style="color: #dc2626; margin-bottom: 10px;">📊 Week 4: Monitoring & Consistency</h5>
+                    <p style="white-space: pre-line; font-size: 14px; line-height: 1.5;">${planData.week4}</p>
+                </div>
+                
+                <div style="margin-top: 20px; text-align: center;">
+                    <button style="background: #dc2626; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3); transition: transform 0.2s;" 
+                            onmouseover="this.style.transform='translateY(-2px)'; this.style.background='#b91c1c'" 
+                            onmouseout="this.style.transform='translateY(0px)'; this.style.background='#dc2626'"
+                            onclick="window.print()">
+                        📋 View Full Plan
+                    </button>
+                </div>
+                
+                <div style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 5px; font-size: 12px; color: #856404; text-align: center;">
+                    <strong>⚠️ Disclaimer:</strong> This application is for educational purposes only and not a medical diagnosis. Always consult healthcare professionals for medical advice.
                 </div>
             `;
             
-            resultsDiv.insertAdjacentHTML('beforeend', planHTML);
+            container.innerHTML = planHTML;
         }
         
         // FEATURE 3: Load risk explanations
